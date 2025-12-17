@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+class Student
+{
+    public string Id { get; set; }
+    public string Name { get; set; }
+    public string Major { get; set; }
+}
+
+class StudentManager
+{
+    private Dictionary<string, Student> students =
+        new Dictionary<string, Student>(StringComparer.OrdinalIgnoreCase);
+
+    private string filePath = @"C:\UNI.txt";
+
+    public void LoadFromFile()
+    {
+        if (!File.Exists(filePath))
+            return;
+
+        try
+        {
+            students.Clear();
+            var lines = File.ReadAllLines(filePath, Encoding.UTF8);
+
+            foreach (var line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                var parts = line.Split(',');
+                if (parts.Length < 3)
+                    continue;
+
+                string id = parts[0].Trim();
+                string name = parts[1].Trim();
+                string major = parts[2].Trim();
+
+                students[id] = new Student
+                {
+                    Id = id,
+                    Name = name,
+                    Major = major
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("خطا در خواندن فایل: " + ex.Message);
+        }
+    }
+
+    public void SaveToFile()
+    {
+        try
+        {
+            using (var sw = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                foreach (var s in students.Values)
+                {
+                    sw.WriteLine($"{s.Id},{s.Name},{s.Major}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("خطا در ذخیره فایل: " + ex.Message);
+        }
+    }
+
+    public void AddStudent(string id, string name, string major)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            Console.WriteLine("ID نامعتبر است");
+            return;
+        }
+
+        if (students.ContainsKey(id))
+        {
+            Console.WriteLine("این ID قبلاً ثبت شده است");
+            return;
+        }
+
+        students[id] = new Student
+        {
+            Id = id,
+            Name = name,
+            Major = major
+        };
+    }
+
+    public void ShowAll()
+    {
+        foreach (var s in students.Values)
+        {
+            Console.WriteLine($"{s.Id} - {s.Name} - {s.Major}");
+        }
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        StudentManager manager = new StudentManager();
+
+        manager.LoadFromFile();
+        manager.AddStudent("1", "Ali", "Computer");
+        manager.AddStudent("2", "Sara", "Math");
+        manager.ShowAll();
+        manager.SaveToFile();
+
+        Console.ReadKey();
+    }
+}
