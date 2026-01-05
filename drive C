@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Globalization;
+using System.Threading;
 
 class Student
 {
@@ -65,6 +67,7 @@ class StudentManager
                     sw.WriteLine($"{s.Id},{s.Name},{s.Major}");
                 }
             }
+            Console.WriteLine("✅ ذخیره‌سازی انجام شد.");
         }
         catch (Exception ex)
         {
@@ -92,13 +95,37 @@ class StudentManager
             Name = name,
             Major = major
         };
+        Console.WriteLine("✅ دانشجو اضافه شد.");
+    }
+
+    public void UpdateStudent(string id, string name, string major)
+    {
+        if (!students.ContainsKey(id))
+        {
+            Console.WriteLine("دانشجو یافت نشد.");
+            return;
+        }
+        students[id].Name = name;
+        students[id].Major = major;
+        Console.WriteLine("✅ اطلاعات دانشجو بروزرسانی شد.");
+    }
+
+    public void DeleteStudent(string id)
+    {
+        if (!students.Remove(id))
+            Console.WriteLine("دانشجو یافت نشد.");
+        else
+            Console.WriteLine("✅ دانشجو حذف شد.");
     }
 
     public void ShowAll()
     {
+        Console.WriteLine("📋 لیست دانشجویان:");
+        Console.WriteLine("ID\tنام\t\tرشته");
+        Console.WriteLine("---------------------------------");
         foreach (var s in students.Values)
         {
-            Console.WriteLine($"{s.Id} - {s.Name} - {s.Major}");
+            Console.WriteLine($"{s.Id}\t{s.Name}\t\t{s.Major}");
         }
     }
 }
@@ -107,14 +134,71 @@ class Program
 {
     static void Main(string[] args)
     {
+        // تنظیمات برای پشتیبانی فارسی
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+        Thread.CurrentThread.CurrentCulture = new CultureInfo("fa-IR");
+        Thread.CurrentThread.CurrentUICulture = new CultureInfo("fa-IR");
+
         StudentManager manager = new StudentManager();
-
         manager.LoadFromFile();
-        manager.AddStudent("1", "Ali", "Computer");
-        manager.AddStudent("2", "Sara", "Math");
-        manager.ShowAll();
-        manager.SaveToFile();
 
-        Console.ReadKey();
+        while (true)
+        {
+            Console.WriteLine("\n--- منوی مدیریت دانشجو ---");
+            Console.WriteLine("1. افزودن دانشجو");
+            Console.WriteLine("2. نمایش همه دانشجوها");
+            Console.WriteLine("3. ویرایش دانشجو");
+            Console.WriteLine("4. حذف دانشجو");
+            Console.WriteLine("5. ذخیره در فایل");
+            Console.WriteLine("6. خروج");
+            Console.Write("انتخاب شما: ");
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    Console.Write("ID: ");
+                    string id = Console.ReadLine();
+                    Console.Write("نام: ");
+                    string name = Console.ReadLine();
+                    Console.Write("رشته: ");
+                    string major = Console.ReadLine();
+                    manager.AddStudent(id, name, major);
+                    break;
+
+                case "2":
+                    manager.ShowAll();
+                    break;
+
+                case "3":
+                    Console.Write("ID دانشجو برای ویرایش: ");
+                    string uid = Console.ReadLine();
+                    Console.Write("نام جدید: ");
+                    string uname = Console.ReadLine();
+                    Console.Write("رشته جدید: ");
+                    string umajor = Console.ReadLine();
+                    manager.UpdateStudent(uid, uname, umajor);
+                    break;
+
+                case "4":
+                    Console.Write("ID دانشجو برای حذف: ");
+                    string did = Console.ReadLine();
+                    manager.DeleteStudent(did);
+                    break;
+
+                case "5":
+                    manager.SaveToFile();
+                    break;
+
+                case "6":
+                    Console.WriteLine("خروج از برنامه...");
+                    return;
+
+                default:
+                    Console.WriteLine("گزینه نامعتبر است.");
+                    break;
+            }
+        }
     }
 }
